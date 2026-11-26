@@ -11,6 +11,16 @@ export interface Category {
   icon: string;
 }
 
+export interface Request {
+  action: string;
+  text: string;
+  options?: Record<string, unknown>;
+}
+
+export interface Response {
+  text: string;
+}
+
 /**
  * State is the persisted user data: manually picked favorites and how many
  * times each tool has been opened.
@@ -18,6 +28,7 @@ export interface Category {
 export interface State {
   favorites: string[];
   usage: Record<string, number>;
+  settings?: Record<string, Record<string, unknown>>;
 }
 
 /** Tool is an entry in the tool catalog. */
@@ -28,6 +39,7 @@ export interface Tool {
   category: string;
   icon: string;
   color: string;
+  implemented: boolean;
 }
 
 // ---- Services ----
@@ -37,6 +49,8 @@ export interface Tool {
  * into typed TypeScript functions in src/mygo.ts.
  */
 export const Toolbox = {
+  /** GetSettings returns a tool's settings with defaults filled in. */
+  getSettings: bind<[string], Record<string, unknown>>("Toolbox.GetSettings", (id: string) => [id]),
   /** GetState returns favorites and usage counts. */
   getState: bind<[], State>("Toolbox.GetState", () => []),
   /** ListCategories returns all tool groups in navigation order. */
@@ -45,6 +59,10 @@ export const Toolbox = {
   listTools: bind<[], Tool[]>("Toolbox.ListTools", () => []),
   /** RecordUse counts one use of a tool and returns the updated state. */
   recordUse: bind<[string], State>("Toolbox.RecordUse", (id: string) => [id]),
+  /** RunTool dispatches a request to the tool registered under id. */
+  runTool: bind<[string, Request], Response>("Toolbox.RunTool", (id: string, req: Request) => [id, req]),
   /** SetFavorites replaces the favorites with the given tool IDs. */
   setFavorites: bind<[string[]], State>("Toolbox.SetFavorites", (ids: string[]) => [ids]),
+  /** SetSettings persists a tool's settings and returns the merged result. */
+  setSettings: bind<[string, Record<string, unknown>], Record<string, unknown>>("Toolbox.SetSettings", (id: string, values: Record<string, unknown>) => [id, values]),
 } as const;

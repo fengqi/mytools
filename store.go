@@ -14,12 +14,17 @@ import (
 // State is the persisted user data: manually picked favorites and how many
 // times each tool has been opened.
 type State struct {
-	Favorites []string       `json:"favorites"`
-	Usage     map[string]int `json:"usage"`
+	Favorites []string                  `json:"favorites"`
+	Usage     map[string]int            `json:"usage"`
+	Settings  map[string]map[string]any `json:"settings,omitempty"`
 }
 
 func emptyState() State {
-	return State{Favorites: []string{}, Usage: map[string]int{}}
+	return State{
+		Favorites: []string{},
+		Usage:     map[string]int{},
+		Settings:  map[string]map[string]any{},
+	}
 }
 
 func snapshotState(st State) State {
@@ -28,7 +33,11 @@ func snapshotState(st State) State {
 	if usage == nil {
 		usage = map[string]int{}
 	}
-	return State{Favorites: favorites, Usage: usage}
+	settings := make(map[string]map[string]any, len(st.Settings))
+	for id, values := range st.Settings {
+		settings[id] = maps.Clone(values)
+	}
+	return State{Favorites: favorites, Usage: usage, Settings: settings}
 }
 
 // Store keeps favorites and usage counts in one JSON file in the app data
@@ -140,4 +149,36 @@ func (s *Store) RecordUse(id string) State {
 	}
 	s.state = next
 	return snapshotState(next)
+}
+
+// GetSettings returns the stored settings of a tool, without defaults.
+func (s *Store) GetSettings(id string) map[string]any {
+	s.load()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	values := maps.Clone(s.state.Settings[id])
+	if values == nil {
+		values = map[string]any{}
+	}
+	return values
+}
+
+// SetSettings persists all settings of a tool in one write.
+func (s *Store) SetSettings(id string, values map[string]any) map[string]any {
+	if !knownTool(id) {
+		return map[string]any{}
+	}
+	if values == nil {
+		values = map[string]any{}
+	}
+	s.load()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	next := snapshotState(s.state)
+	next.Settings[id] = maps.Clone(values)
+	if err := s.write(next); err != nil {
+		log.Printf("state: save settings: %v", err)
+	}
+	s.state = next
+	return maps.Clone(next.Settings[id])
 }

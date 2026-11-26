@@ -1,8 +1,10 @@
+import { Toolbox } from "./mygo";
 import { renderPicker } from "./components/picker";
 import { renderSidebar } from "./components/sidebar";
 import { store, type AppState, type Route } from "./store";
 import { renderCategory } from "./views/category";
 import { renderHome } from "./views/home";
+import { renderToolView } from "./views/tool";
 
 const sidebar = document.querySelector<HTMLElement>("#sidebar")!;
 const resizer = document.querySelector<HTMLElement>("#resizer")!;
@@ -37,7 +39,11 @@ let toastTimer: number | undefined;
 function renderContent(): void {
   const current = store.get();
   const view =
-    current.route.kind === "home" ? renderHome(current) : renderCategory(current, current.route.id);
+    current.route.kind === "home"
+      ? renderHome(current)
+      : current.route.kind === "category"
+        ? renderCategory(current, current.route.id)
+        : renderToolView(current, current.route.id);
   content.replaceChildren(view);
 }
 
@@ -63,8 +69,17 @@ function showToast(message: string): void {
 
 async function useTool(id: string): Promise<void> {
   const tool = store.get().tools.find((item) => item.id === id);
+  if (tool?.implemented) {
+    await store.openTool(id);
+    return;
+  }
   await store.recordUse(id);
-  showToast(`「${tool?.title ?? "工具"}」待实现`);
+  try {
+    const result = await Toolbox.runTool(id, { action: "", text: "" });
+    showToast(result.text || `「${tool?.title ?? "工具"}」待实现`);
+  } catch {
+    showToast(`「${tool?.title ?? "工具"}」待实现`);
+  }
 }
 
 store.subscribe(() => {
@@ -121,6 +136,10 @@ resizer.addEventListener("pointercancel", endResize);
 content.addEventListener("click", (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
+  if (target.closest("[data-action='back']")) {
+    store.backFromTool();
+    return;
+  }
   const remove = target.closest<HTMLElement>("[data-action='remove-favorite']");
   if (remove?.dataset.toolId) {
     void store.removeFavorite(remove.dataset.toolId);

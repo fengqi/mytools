@@ -1,6 +1,7 @@
 import { Toolbox, type Category, type State, type Tool } from "./mygo";
 
-export type Route = { kind: "home" } | { kind: "category"; id: string };
+export type ListRoute = { kind: "home" } | { kind: "category"; id: string };
+export type Route = ListRoute | { kind: "tool"; id: string };
 
 export const SIDEBAR_DEFAULT_WIDTH = 216;
 export const SIDEBAR_MIN_WIDTH = 56;
@@ -12,6 +13,7 @@ export type AppState = {
   tools: Tool[];
   state: State;
   route: Route;
+  previousListRoute: ListRoute;
   pickerOpen: boolean;
   sidebarWidth: number;
   sidebarCompact: boolean;
@@ -25,6 +27,7 @@ class Store {
     tools: [],
     state: { favorites: [], usage: {} },
     route: { kind: "home" },
+    previousListRoute: { kind: "home" },
     pickerOpen: false,
     sidebarWidth: SIDEBAR_DEFAULT_WIDTH,
     sidebarCompact: false,
@@ -58,10 +61,28 @@ class Store {
     const same =
       route.kind === "home"
         ? this.current.route.kind === "home"
-        : this.current.route.kind === "category" && this.current.route.id === route.id;
+        : route.kind === "category"
+          ? this.current.route.kind === "category" && this.current.route.id === route.id
+          : this.current.route.kind === "tool" && this.current.route.id === route.id;
     if (same) return;
-    this.current = { ...this.current, route };
+    this.current = {
+      ...this.current,
+      route,
+      previousListRoute: route.kind === "tool" ? this.current.previousListRoute : route,
+    };
     this.notify();
+  }
+
+  async openTool(id: string): Promise<void> {
+    const state = await Toolbox.recordUse(id);
+    const previousListRoute =
+      this.current.route.kind === "tool" ? this.current.previousListRoute : this.current.route;
+    this.current = { ...this.current, state, route: { kind: "tool", id }, previousListRoute };
+    this.notify();
+  }
+
+  backFromTool(): void {
+    this.navigate(this.current.previousListRoute);
   }
 
   openPicker(): void {
