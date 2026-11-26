@@ -16,12 +16,6 @@ export function toolCard(tool: Tool, removable = false): HTMLButtonElement {
   } else {
     icon.textContent = tool.icon;
   }
-  const badge = document.createElement("span");
-  badge.className = "plus-badge";
-  badge.textContent = "+";
-  badge.setAttribute("aria-hidden", "true");
-  icon.append(badge);
-
   const title = document.createElement("div");
   title.className = "card-title";
   title.textContent = tool.title;

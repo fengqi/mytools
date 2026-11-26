@@ -161,7 +161,6 @@ body.resizing {
 }
 
 .tool-icon {
-  position: relative;
   display: grid;
   place-items: center;
   width: 44px;
@@ -195,23 +194,6 @@ body.resizing {
 
 .color-pink {
   background: linear-gradient(135deg, #f7b3d2, #d966a3);
-}
-
-.plus-badge {
-  position: absolute;
-  right: -6px;
-  bottom: -6px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--card);
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
 }
 
 .remove-favorite {
