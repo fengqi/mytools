@@ -4,6 +4,7 @@ import { renderSidebar } from "./components/sidebar";
 import { store, type AppState, type Route } from "./store";
 import { renderCategory } from "./views/category";
 import { renderHome } from "./views/home";
+import { cleanupTimestampTool } from "./views/timestamp";
 import { renderToolView } from "./views/tool";
 
 const sidebar = document.querySelector<HTMLElement>("#sidebar")!;
@@ -37,6 +38,7 @@ let ready = false;
 let toastTimer: number | undefined;
 
 function renderContent(): void {
+  cleanupTimestampTool();
   const current = store.get();
   const view =
     current.route.kind === "home"

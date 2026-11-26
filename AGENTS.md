@@ -44,6 +44,7 @@
 - Base64 解码需要兼容缺失尾部 `=`：`std` / `url` 变体按长度补 `=`，`rawstd` / `rawurl` 不补；计算长度时要先去掉首尾空白和 CRLF。
 - UrlEncode 编码对非 unreserved 字节输出 `%XX`，空格默认转 `+`（设置可切 `%20`）；解码默认把 `+` 当空格（设置可关闭），GB2312 通过 GBK 编解码。
 - 工具页的编码按钮固定为 `.tool-action.primary` 蓝色，解码按钮固定为普通 `.tool-action` 白色；不要恢复点击后切换 `.active` 的蓝白行为。
+- 时间戳工具没有设置项：单位、时区、暂停/继续只作为 `src/views/timestamp.ts` 的局部状态，不写 `Toolbox.setSettings`；离开工具页时 `cleanupTimestampTool()` 负责停掉实时时钟。
 
 ## 修改位置速查
 
@@ -57,7 +58,7 @@
 | 分类与目录排序 | `catalog.go` |
 | 托盘菜单 | `tray.go` |
 | 首页 / 分类卡片 | `src/views/home.ts`、`src/views/category.ts` |
-| 工具页 | `src/views/tool.ts`（Base64 与 UrlEncode 共用布局，按工具 ID 分发） |
+| 工具页 | `src/views/tool.ts`（Base64 与 UrlEncode 共用布局）；时间戳在 `src/views/timestamp.ts` |
 | 通用样式 | `src/style.css` |
 
 ## 验证清单

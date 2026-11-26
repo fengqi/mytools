@@ -6,6 +6,8 @@
   --muted: #6b7280;
   --card: #ffffff;
   --accent: #3b82f6;
+  --success: #16a34a;
+  --danger: #dc2626;
   --border: #e6e8ee;
   --sidebar-bg: #f0f2f6;
   --accent-soft: #e8efff;
@@ -21,6 +23,8 @@
     --border: #2a2e36;
     --sidebar-bg: #14171c;
     --accent-soft: #20304a;
+    --success: #22c55e;
+    --danger: #ef4444;
     --shadow: 0 4px 16px rgb(0 0 0 / 25%);
   }
 }
@@ -579,6 +583,253 @@ body.resizing {
 .segmented button.active {
   background: var(--accent-soft);
   color: var(--accent);
+  font-weight: 600;
+}
+
+.timestamp-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ts-hidden {
+  display: none !important;
+}
+
+.ts-now {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.ts-now-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ts-now-label {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ts-now-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ts-now-value {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ts-now-unit {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ts-now-status {
+  color: #d97706;
+  font-size: 13px;
+}
+
+.ts-now-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ts-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ts-button.primary {
+  border-color: var(--success);
+  background: var(--success);
+  color: #fff;
+}
+
+.ts-button.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.ts-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--sidebar-bg);
+}
+
+.ts-tab {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ts-tab.active {
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+  font-weight: 600;
+}
+
+.ts-error {
+  min-height: 18px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.ts-section {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.ts-panel > .ts-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ts-section-title {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ts-field {
+  min-width: 0;
+}
+
+.ts-label {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ts-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.ts-row-bottom {
+  align-items: flex-end;
+  margin-top: 14px;
+}
+
+.ts-row > .ts-input,
+.ts-row > .ts-select,
+.ts-row > .ts-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.ts-field > .ts-input,
+.ts-field > .ts-select,
+.ts-field > .ts-textarea {
+  width: 100%;
+}
+
+.ts-input,
+.ts-select {
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+}
+
+.ts-textarea {
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+}
+
+.ts-input[readonly] {
+  background: var(--sidebar-bg);
+}
+
+.ts-textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+
+.ts-result-box {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.ts-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--sidebar-bg);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ts-result-head .ts-button {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.ts-table-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.ts-table-head {
+  color: var(--muted);
   font-weight: 600;
 }
 
