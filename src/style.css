@@ -12,6 +12,8 @@
   --sidebar-bg: #f0f2f6;
   --accent-soft: #e8efff;
   --shadow: 0 4px 16px rgb(20 28 50 / 6%);
+  --json-number: #c2410c;
+  --json-literal: #db2777;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,7 +28,15 @@
     --success: #22c55e;
     --danger: #ef4444;
     --shadow: 0 4px 16px rgb(0 0 0 / 25%);
+    --json-number: #fb923c;
+    --json-literal: #f472b6;
   }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
@@ -676,6 +686,59 @@ body.resizing {
   border-color: var(--danger);
   background: var(--danger);
   color: #fff;
+}
+
+.ts-button.blue {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+#content.tool-fill {
+  display: flex;
+  flex-direction: column;
+}
+
+.json-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 500px;
+  margin-bottom: 0;
+  gap: 12px;
+}
+
+.json-editor {
+  flex: 1;
+  min-height: 200px;
+  display: flex;
+}
+
+.json-editor .cm-editor {
+  flex: 1;
+}
+
+.json-fold-marker {
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.json-status {
+  min-height: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.json-status.error {
+  color: var(--danger);
+}
+
+.json-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .ts-tabs {

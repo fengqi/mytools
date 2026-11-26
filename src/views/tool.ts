@@ -1,5 +1,6 @@
 import { Toolbox } from "../mygo";
 import type { AppState } from "../store";
+import { renderJsonFormatTool } from "./jsonformat";
 import { cleanupTimestampTool, renderTimestampTool } from "./timestamp";
 
 type Action = "encode" | "decode";
@@ -493,6 +494,7 @@ function renderUrlEncodeTool(state: AppState, id: string): DocumentFragment {
 
 export function renderToolView(state: AppState, id: string): DocumentFragment {
   cleanupTimestampTool();
+  if (id === "json-format") return renderJsonFormatTool(state, id);
   if (id === "timestamp") return renderTimestampTool(state, id);
   if (id === "url-encode") return renderUrlEncodeTool(state, id);
   return renderBase64Tool(state, id);

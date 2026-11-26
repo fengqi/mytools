@@ -4,7 +4,7 @@
 
 基于 [MyGo](https://github.com/egoist/mygo) 的桌面小工具集合：Go 负责工具逻辑与状态持久化，前端使用原生 TypeScript + DOM，不依赖 React / Vue。
 
-目前 **Base64 编解码**、**UrlEncode编码/解码**和**时间戳格式化**是完整实现；其余 13 个工具已经作为独立 Go 包自动注册，点击时由工具自身返回「该工具待实现」。
+目前 **Base64 编解码**、**UrlEncode编码/解码**、**时间戳格式化**和 **JSON 格式化**是完整实现；其余 12 个工具已经作为独立 Go 包自动注册，点击时由工具自身返回「该工具待实现」。
 
 ## 功能
 
@@ -15,6 +15,7 @@
 - 托盘：关闭窗口隐藏到托盘；菜单提供「打开我的小工具」「退出」和工具快捷项。
 - 设置：按工具 ID 持久化；Base64 和 UrlEncode 的设置弹窗修改后立即保存，无确认步骤。
 - 时间戳：实时当前时间戳、单条与批量双向转换；单位与时区现场切换，不持久化。
+- JSON 格式化：CodeMirror 6 编辑器（行号、语法高亮、内置折叠），就地格式化校验、压缩、逐层转义/去除转义、Unicode 与中文互转，缩进方式可配置。
 - 工具注册：每个工具在自己的 Go 包中 `init()` 注册，目录不维护手工 mock 列表。
 
 ## 快速开始
@@ -72,7 +73,7 @@ mygo.config.ts       MyGo 构建配置
 internal/tools/base64/      已实现
 internal/tools/urlencode/   已实现
 internal/tools/timestamp/   已实现
-internal/tools/jsonformat/  占位
+internal/tools/jsonformat/  已实现
 ...
 ```
 
@@ -86,7 +87,7 @@ internal/tools/jsonformat/  占位
 6. 新增真实工具时 `Meta.Implemented` 设为 `true`；未实现时用 `tools.Placeholder(...)`，它会自动设为 `false`，`Run` 返回「该工具待实现」。
 7. 补充 Go 测试。工具逻辑走通用 `Toolbox.RunTool`，通常不需要新增 IPC 方法；只有修改 Go 服务方法签名时才需要运行 `bun run generate`。
 
-注意：`src/views/tool.ts` 用同一套布局渲染 Base64 和 UrlEncode 并按工具 ID 分发设置项；时间戳工具有独立视图 `src/views/timestamp.ts`。新增需要独立界面的工具时，继续按工具 ID 分发视图。
+注意：`src/views/tool.ts` 用同一套布局渲染 Base64 和 UrlEncode 并按工具 ID 分发设置项；时间戳与 JSON 分别有独立视图 `src/views/timestamp.ts`、`src/views/jsonformat.ts`。新增需要独立界面的工具时，继续按工具 ID 分发视图。
 
 ## 数据与设置
 

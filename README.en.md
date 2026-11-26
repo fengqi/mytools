@@ -4,7 +4,7 @@
 
 A desktop collection of small utilities built with [MyGo](https://github.com/egoist/mygo). Go owns the tool logic and persisted state; the frontend is plain TypeScript + DOM, with no React or Vue.
 
-**Base64 encode/decode**, **UrlEncode encode/decode** and **timestamp formatting** are fully implemented so far. The other 13 tools are registered from their own Go packages and return "该工具待实现" ("tool not implemented yet") from their own `Run` methods.
+**Base64 encode/decode**, **UrlEncode encode/decode**, **timestamp formatting** and **JSON formatting** are fully implemented so far. The other 12 tools are registered from their own Go packages and return "该工具待实现" ("tool not implemented yet") from their own `Run` methods.
 
 ## Features
 
@@ -15,6 +15,7 @@ A desktop collection of small utilities built with [MyGo](https://github.com/ego
 - Tray: closing the window hides it to the tray; the menu offers "Open My Tools", "Quit" and tool shortcuts.
 - Settings: persisted per tool ID. Base64 and UrlEncode settings save immediately from the dialog without a confirm step.
 - Timestamp: live current timestamp plus single and batch conversions; units and timezones are switched locally and never persisted.
+- JSON formatting: one large in-place editor with format/validate, minify, one-layer escape/unescape, Unicode ↔ Chinese, and configurable indentation.
 - Tool registry: every tool registers itself in `init()`; the catalog no longer keeps a hand-written mock list.
 
 ## Quick start
@@ -72,7 +73,7 @@ Each tool lives in its own directory, for example:
 internal/tools/base64/      implemented
 internal/tools/urlencode/   implemented
 internal/tools/timestamp/   implemented
-internal/tools/jsonformat/  placeholder
+internal/tools/jsonformat/  implemented
 ...
 ```
 
@@ -86,7 +87,7 @@ internal/tools/jsonformat/  placeholder
 6. Set `Implemented: true` for a real tool. For unfinished tools use `tools.Placeholder(...)`, which sets `Implemented=false` and makes `Run` return "该工具待实现".
 7. Add Go tests. Tool calls go through the generic `Toolbox.RunTool`, so usually no new IPC method is needed. Run `bun run generate` only when Go service method signatures change.
 
-Note: `src/views/tool.ts` uses one shared layout for Base64 and UrlEncode and dispatches settings by tool ID; the timestamp tool has its own view in `src/views/timestamp.ts`. Tools that need their own UI should continue to dispatch views by tool ID.
+Note: `src/views/tool.ts` uses one shared layout for Base64 and UrlEncode and dispatches settings by tool ID; timestamp and JSON have their own views in `src/views/timestamp.ts` and `src/views/jsonformat.ts`. Tools that need their own UI should continue to dispatch views by tool ID.
 
 ## Data and settings
 

@@ -3,6 +3,7 @@ import { renderPicker } from "./components/picker";
 import { renderSidebar } from "./components/sidebar";
 import { store, type AppState, type Route } from "./store";
 import { renderCategory } from "./views/category";
+import { cleanupJsonTool } from "./views/jsonformat";
 import { renderHome } from "./views/home";
 import { cleanupTimestampTool } from "./views/timestamp";
 import { renderToolView } from "./views/tool";
@@ -39,6 +40,7 @@ let toastTimer: number | undefined;
 
 function renderContent(): void {
   cleanupTimestampTool();
+  cleanupJsonTool();
   const current = store.get();
   const view =
     current.route.kind === "home"
@@ -47,6 +49,10 @@ function renderContent(): void {
         ? renderCategory(current, current.route.id)
         : renderToolView(current, current.route.id);
   content.replaceChildren(view);
+  content.classList.toggle(
+    "tool-fill",
+    current.route.kind === "tool" && current.route.id === "json-format",
+  );
 }
 
 function applySidebarLayout(): void {
