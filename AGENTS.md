@@ -39,7 +39,8 @@
 - 收藏卡片满行时通过 hover `×` 移除；不要改成右键菜单。
 - 「我的工具」按收藏顺序展示，未满一行补 `+`；「常用工具」排除已收藏项、按使用次数降序、取前 10。
 - 托盘菜单顺序：打开、退出、分隔线，然后是收藏与使用次数合并去重后的前 10。
-- 关闭窗口隐藏到托盘；退出时必须通过 `OnBeforeQuit` 标志跳过 `OnClose` 的隐藏逻辑。
+- 关闭窗口隐藏到托盘，并调用 `mygo.App.Dock.Hide()` 隐藏 macOS Dock 图标；从托盘重新打开时先 `Dock.Show()` 恢复 Dock 图标再 `win.Show()`（`trayApp.show()`）。退出时必须通过 `OnBeforeQuit` 标志跳过 `OnClose` 的隐藏逻辑。
+- 托盘菜单的工具快捷项不直接操作状态：点击后 `trayApp.show()` 打开窗口并 `OpenTool.Emit`（`events.go` 声明，前端 `src/main.ts` 订阅后走 `useTool`），使用计数与页面跳转统一由前端处理，避免 Go/前端双重计数。
 - 左侧导航宽度范围 56~360px，低于 116px 切为 icon-only，并用 `title` 提供 hover 名称。
 - Base64 解码需要兼容缺失尾部 `=`：`std` / `url` 变体按长度补 `=`，`rawstd` / `rawurl` 不补；计算长度时要先去掉首尾空白和 CRLF。
 - UrlEncode 编码对非 unreserved 字节输出 `%XX`，空格默认转 `+`（设置可切 `%20`）；解码默认把 `+` 当空格（设置可关闭），GB2312 通过 GBK 编解码。

@@ -36,6 +36,9 @@ func main() {
 			}
 			e.PreventDefault()
 			win.Hide()
+			// macOS: the dock icon would stay and clicking it can't wake the
+			// hidden window, so remove it too; Dock.Show restores it on reopen.
+			mygo.App.Dock.Hide()
 		})
 
 		tray := &trayApp{win: win, store: store}

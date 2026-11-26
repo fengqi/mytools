@@ -41,9 +41,16 @@ func (a *trayApp) refresh() {
 	a.tray.SetMenu(a.menu())
 }
 
+// show restores the dock icon (hidden after closing to tray) and shows the
+// window.
+func (a *trayApp) show() {
+	mygo.App.Dock.Show()
+	a.win.Show()
+}
+
 func (a *trayApp) menu() *mygo.Menu {
 	items := []*mygo.MenuItem{
-		{Label: "打开我的小工具", Click: func(*mygo.MenuItem, *mygo.Window) { a.win.Show() }},
+		{Label: "打开我的小工具", Click: func(*mygo.MenuItem, *mygo.Window) { a.show() }},
 		{Label: "退出", Click: func(*mygo.MenuItem, *mygo.Window) { mygo.App.Quit() }},
 		mygo.Separator(),
 	}
@@ -52,8 +59,11 @@ func (a *trayApp) menu() *mygo.Menu {
 		items = append(items, &mygo.MenuItem{
 			Label: tool.Title,
 			Click: func(*mygo.MenuItem, *mygo.Window) {
-				a.store.RecordUse(id)
-				a.win.Show()
+				a.show()
+				// Use counting and navigation happen in the frontend.
+				if err := OpenTool.Emit(a.win, OpenToolPayload{ToolID: id}); err != nil {
+					log.Print("open-tool: ", err)
+				}
 			},
 		})
 	}

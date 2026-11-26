@@ -1,4 +1,4 @@
-import { Toolbox } from "./mygo";
+import { Toolbox, events } from "./mygo";
 import { renderPicker } from "./components/picker";
 import { renderSidebar } from "./components/sidebar";
 import { store, type AppState, type Route } from "./store";
@@ -89,6 +89,11 @@ async function useTool(id: string): Promise<void> {
     showToast(`「${tool?.title ?? "工具"}」待实现`);
   }
 }
+
+// Picking a tool in the tray menu opens the window straight on its page.
+events.openTool.on((payload) => {
+  void useTool(payload.toolId);
+});
 
 store.subscribe(() => {
   if (!ready) return;
