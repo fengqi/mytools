@@ -4,7 +4,7 @@
 
 A desktop collection of small utilities built with [MyGo](https://github.com/egoist/mygo). Go owns the tool logic and persisted state; the frontend is plain TypeScript + DOM, with no React or Vue.
 
-Only **Base64 encode/decode** is fully implemented so far. The other 15 tools are registered from their own Go packages and return "该工具待实现" ("tool not implemented yet") from their own `Run` methods.
+**Base64 encode/decode** and **UrlEncode encode/decode** are fully implemented so far. The other 14 tools are registered from their own Go packages and return "该工具待实现" ("tool not implemented yet") from their own `Run` methods.
 
 ## Features
 
@@ -13,7 +13,7 @@ Only **Base64 encode/decode** is fully implemented so far. The other 15 tools ar
 - Favorites: add through the `+` picker; remove with the hover `×` button when a row is full.
 - Frequently used tools: sorted by usage count, capped at 10. The tray menu merges favorites and usage into the same top-10 list.
 - Tray: closing the window hides it to the tray; the menu offers "Open My Tools", "Quit" and tool shortcuts.
-- Settings: persisted per tool ID. Base64 settings save immediately from the dialog without a confirm step.
+- Settings: persisted per tool ID. Base64 and UrlEncode settings save immediately from the dialog without a confirm step.
 - Tool registry: every tool registers itself in `init()`; the catalog no longer keeps a hand-written mock list.
 
 ## Quick start
@@ -69,6 +69,7 @@ Each tool lives in its own directory, for example:
 
 ```text
 internal/tools/base64/      implemented
+internal/tools/urlencode/   implemented
 internal/tools/timestamp/   placeholder
 internal/tools/jsonformat/  placeholder
 ...
@@ -84,7 +85,7 @@ internal/tools/jsonformat/  placeholder
 6. Set `Implemented: true` for a real tool. For unfinished tools use `tools.Placeholder(...)`, which sets `Implemented=false` and makes `Run` return "该工具待实现".
 7. Add Go tests. Tool calls go through the generic `Toolbox.RunTool`, so usually no new IPC method is needed. Run `bun run generate` only when Go service method signatures change.
 
-Note: the current `src/views/tool.ts` layout is specific to Base64. Tools that need their own UI must dispatch views by tool ID.
+Note: `src/views/tool.ts` uses one shared layout for Base64 and UrlEncode and dispatches settings by tool ID. Tools that need their own UI should continue to dispatch views by tool ID.
 
 ## Data and settings
 

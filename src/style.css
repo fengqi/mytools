@@ -436,7 +436,7 @@ body.resizing {
   cursor: pointer;
 }
 
-.tool-action.active {
+.tool-action.primary {
   border-color: var(--accent);
   background: var(--accent);
   color: #fff;
