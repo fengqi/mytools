@@ -2,6 +2,7 @@ import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
 import { foldGutter, HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
+import { highlightSelectionMatches, searchKeymap } from "@codemirror/search";
 import { EditorView, keymap, lineNumbers, placeholder } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import { Toolbox } from "../mygo";
@@ -144,6 +145,202 @@ const jsonEditorTheme = EditorView.theme({
   ".cm-placeholder": {
     color: "var(--muted)",
   },
+  ".cm-panels": {
+    backgroundColor: "var(--card)",
+    color: "var(--fg)",
+    borderBottom: "1px solid var(--border)",
+  },
+  ".cm-panel.cm-search label": {
+    fontSize: "12px",
+    color: "var(--muted)",
+  },
+  ".cm-panel.cm-search input, .cm-panel.cm-search button": {
+    background: "var(--card)",
+    color: "var(--fg)",
+    border: "1px solid var(--border)",
+    borderRadius: "6px",
+    padding: "2px 6px",
+  },
+  ".cm-panel.cm-search button:hover": {
+    borderColor: "var(--accent)",
+  },
+  ".cm-searchMatch": {
+    backgroundColor: "color-mix(in srgb, #f59e0b 35%, transparent)",
+    outline: "none",
+  },
+  ".cm-searchMatch-selected": {
+    backgroundColor: "color-mix(in srgb, var(--accent) 45%, transparent)",
+  },
+});
+
+// WebKit（WKWebView）在整文档替换或滚动导致行节点重建后会残留"幽灵选区"：
+// DOM 选区锚点与 CodeMirror 状态选区不一致（锚在 Element 节点或错误位置），
+// 下一次 mousedown 会被 WebKit 当作"从旧锚点延伸选区"，CM 再把被污染的
+// DOM 选区同步进状态，表现为一点击就选中一段文本。
+// 规则：DOM 选区必须与 CM 状态选区吻合，不吻合即幽灵，直接清掉。
+function clearGhostSelection(view: EditorView): void {
+  try {
+    const dom = document.getSelection();
+    if (!dom || dom.rangeCount === 0) return;
+    // 只处理锚点落在编辑器内的选区，页面其他区域的选区不归我们管
+    if (!view.dom.contains(dom.anchorNode)) return;
+    const main = view.state.selection.main;
+    if (dom.isCollapsed) {
+      if (!main.empty) {
+        dom.removeAllRanges();
+        return;
+      }
+      const head = view.domAtPos(main.head, main.assoc || undefined);
+      if (dom.anchorNode !== head.node || dom.anchorOffset !== head.offset) {
+        dom.removeAllRanges();
+      }
+      return;
+    }
+    // 非空 DOM 选区：健康的前提是状态选区也非空，且锚点在 from 或 to（方向都可能）
+    if (!main.empty) {
+      const from = view.domAtPos(main.from, main.assoc || undefined);
+      const to = view.domAtPos(main.to, main.assoc || undefined);
+      const anchorOk =
+        (dom.anchorNode === from.node && dom.anchorOffset === from.offset) ||
+        (dom.anchorNode === to.node && dom.anchorOffset === to.offset);
+      if (anchorOk && dom.focusNode) return;
+    }
+    dom.removeAllRanges();
+  } catch {
+    // 选区读取/比较失败时忽略
+  }
+}
+
+// 幽灵选区会话：记录"未聚焦→聚焦"的那次 mousedown，WebKit 内部被污染的
+// 拖选会话会让这次点击从旧锚点延伸出一段选区（phantom）。mousedown 里对
+// 未聚焦的点击直接接管（preventDefault + 自行放置光标 + 恢复滚动），幻影
+// 根本不会产生；下面的 selectionchange/mouseup 收敛逻辑是接管路径抛异常
+// 回落到原生流程时的兜底。
+type GhostClickSession = {
+  pos: number;
+  hadFocus: boolean;
+  shift: boolean;
+  multi: boolean;
+  gutter: boolean;
+  dragged: boolean;
+  x: number;
+  y: number;
+  scroll: Array<{ el: HTMLElement; top: number; left: number }>;
+};
+let ghostClickSession: GhostClickSession | null = null;
+
+// session 仍活跃且满足"无修饰键、未拖动、来自未聚焦点击"时，CM 状态里
+// 的非空选区只可能是 phantom
+function phantomActive(view: EditorView, session: GhostClickSession): boolean {
+  return (
+    !session.hadFocus &&
+    !session.dragged &&
+    !session.shift &&
+    !session.multi &&
+    !session.gutter &&
+    !view.state.selection.main.empty
+  );
+}
+
+// WebKit 原生放置幻影选区时会把视口滚到旧锚点（= 之前的聚焦位置）。收敛
+// 幻影后把滚动位置恢复回用户拖到的位置；WKWebView 的滚动是异步的，同步
+// 恢复之外再补 rAF 和短延时两次。
+function restoreScroll(session: GhostClickSession): void {
+  for (const { el, top, left } of session.scroll) {
+    if (el.scrollTop !== top) el.scrollTop = top;
+    if (el.scrollLeft !== left) el.scrollLeft = left;
+  }
+}
+
+function collapsePhantom(view: EditorView, session: GhostClickSession): void {
+  view.dispatch({ selection: { anchor: session.pos }, scrollIntoView: false });
+  restoreScroll(session);
+  requestAnimationFrame(() => restoreScroll(session));
+  window.setTimeout(() => {
+    if (ghostClickSession === session) restoreScroll(session);
+  }, 120);
+}
+
+function captureScrollStack(view: EditorView): Array<{ el: HTMLElement; top: number; left: number }> {
+  const stack: Array<{ el: HTMLElement; top: number; left: number }> = [];
+  for (let el: HTMLElement | null = view.scrollDOM; el; el = el.parentElement) {
+    if (el.scrollTop !== 0 || el.scrollLeft !== 0) stack.push({ el, top: el.scrollTop, left: el.scrollLeft });
+  }
+  return stack;
+}
+
+const webkitGhostSelectionGuard = EditorView.domEventHandlers({
+  mousedown(event, view) {
+    if (event.button !== 0) {
+      ghostClickSession = null;
+      return false;
+    }
+    const target = event.target instanceof Element ? event.target : null;
+    const session: GhostClickSession = {
+      pos: view.state.selection.main.head,
+      hadFocus: view.hasFocus,
+      shift: event.shiftKey,
+      multi: event.metaKey || event.ctrlKey || event.altKey,
+      gutter: !!target?.closest?.(".cm-gutters"),
+      dragged: false,
+      x: event.clientX,
+      y: event.clientY,
+      scroll: captureScrollStack(view),
+    };
+    ghostClickSession = session;
+    if (session.hadFocus) return false; // 已聚焦的点击走正常路径
+    // 未聚焦→聚焦的点击是唯一触发幻影选区的场景：WebKit 内部被污染的拖选
+    // 会话会让原生 mousedown 从旧锚点延伸出选区并滚到旧位置。这里接管点击：
+    // preventDefault 掉原生处理，按坐标放置光标，并把 DOM/内部选区先收敛
+    // 到点击位置，让 focus 触发的滚动目标落在当前视口内，避免闪烁和回跳。
+    event.preventDefault();
+    try {
+      const pos =
+        view.posAtCoords({ x: event.clientX, y: event.clientY }) ?? view.state.selection.main.head;
+      session.pos = pos;
+      view.dispatch({ selection: { anchor: pos }, scrollIntoView: false });
+      const at = view.domAtPos(pos);
+      document.getSelection()?.collapse(at.node, at.offset);
+      view.focus();
+      restoreScroll(session);
+      requestAnimationFrame(() => restoreScroll(session));
+      window.setTimeout(() => {
+        if (ghostClickSession === session) restoreScroll(session);
+      }, 120);
+      return true; // 阻止 CodeMirror 内部 mousedown 处理，避免再开原生拖选会话
+    } catch {
+      return false;
+    }
+  },
+});
+
+document.addEventListener("mousemove", (event) => {
+  const session = ghostClickSession;
+  if (session && (Math.abs(event.clientX - session.x) > 4 || Math.abs(event.clientY - session.y) > 4)) {
+    session.dragged = true;
+  }
+});
+
+document.addEventListener("mouseup", () => {
+  const session = ghostClickSession;
+  const view = activeEditor;
+  if (session && view && phantomActive(view, session)) {
+    collapsePhantom(view, session);
+  }
+  ghostClickSession = null;
+});
+
+// 编辑器未聚焦时 CM 不会自己纠正 DOM 选区，幽灵会在滚动中静默生长；
+// 在 selectionchange 时清掉，不给下一次点击留下污染锚点
+document.addEventListener("selectionchange", () => {
+  const view = activeEditor;
+  if (!view) return;
+  const session = ghostClickSession;
+  if (session && phantomActive(view, session)) {
+    collapsePhantom(view, session);
+    return;
+  }
+  if (!view.hasFocus) clearGhostSelection(view);
 });
 
 let activeEditor: EditorView | null = null;
@@ -176,11 +373,13 @@ export function renderJsonFormatTool(state: AppState, id: string): DocumentFragm
           markerDOM: (open) => el("span", "json-fold-marker", open ? "▼" : "▶"),
         }),
         history(),
-        keymap.of([...defaultKeymap, ...historyKeymap]),
+        keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap]),
+        highlightSelectionMatches(),
         json(),
         syntaxHighlighting(jsonHighlightStyle),
         EditorView.lineWrapping,
         placeholder("请输入 JSON 或需要处理的文本"),
+        webkitGhostSelectionGuard,
         jsonEditorTheme,
       ],
     }),
