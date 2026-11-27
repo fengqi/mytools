@@ -36,7 +36,11 @@ bun run dev
 bun run build
 ```
 
-产物输出到 `build/`。
+产物输出到 `build/`。构建并安装到 `/Applications`：
+
+```bash
+bun run install
+```
 
 ## 常用命令
 
@@ -48,6 +52,7 @@ bun run build
 | `bun run typecheck` | TypeScript 类型检查 |
 | `bun run build:web` | 类型检查并构建前端到 `dist/` |
 | `bun run build` | 构建桌面应用 |
+| `bun run install` | 构建桌面应用并安装到 `/Applications`（替换旧版本） |
 | `go test ./...` | 运行 Go 测试 |
 | `go vet ./...` | Go 静态检查 |
 | `go build ./...` | 编译 Go 包 |
