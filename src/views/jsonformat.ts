@@ -1,3 +1,4 @@
+import "./jsonformat.css";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
 import { foldGutter, HighlightStyle, syntaxHighlighting } from "@codemirror/language";

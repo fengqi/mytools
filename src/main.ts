@@ -5,6 +5,7 @@ import { store, type AppState, type Route } from "./store";
 import { renderCategory } from "./views/category";
 import { cleanupJsonTool } from "./views/jsonformat";
 import { renderHome } from "./views/home";
+import { cleanupHolidayCalendarTool } from "./views/holidaycalendar";
 import { cleanupTimestampTool } from "./views/timestamp";
 import { renderToolView } from "./views/tool";
 
@@ -41,6 +42,7 @@ let toastTimer: number | undefined;
 function renderContent(): void {
   cleanupTimestampTool();
   cleanupJsonTool();
+  cleanupHolidayCalendarTool();
   const current = store.get();
   const view =
     current.route.kind === "home"

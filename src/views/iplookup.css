@@ -1,0 +1,97 @@
+/* IP 查询工具的独立样式，由 iplookup.ts 引入。
+   .settings-status / .settings-value 目前仅本工具使用，随工具迁移。 */
+
+.ip-dns-input {
+  width: 240px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+}
+
+.ip-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.ip-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+}
+
+.ip-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.ip-result {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--muted) 6%, var(--card));
+  padding: 14px 16px;
+  min-height: 200px;
+}
+
+.ip-result.empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+}
+
+.ip-result-group + .ip-result-group {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.ip-result-ip {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  word-break: break-all;
+}
+
+.ip-result-field {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.ip-result-label {
+  flex: 0 0 52px;
+  color: var(--muted);
+}
+
+.ip-result-value {
+  color: var(--fg);
+  word-break: break-all;
+}
+
+.settings-status {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.settings-value {
+  padding-top: 8px;
+  color: var(--fg);
+  font-size: 13px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  line-height: 1.5;
+  word-break: break-all;
+}

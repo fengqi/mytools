@@ -1,6 +1,7 @@
 import { Toolbox } from "../mygo";
 import type { AppState } from "../store";
 import { renderJsonFormatTool } from "./jsonformat";
+import { renderHolidayCalendarTool } from "./holidaycalendar";
 import { renderIpLookupTool } from "./iplookup";
 import { cleanupTimestampTool, renderTimestampTool } from "./timestamp";
 
@@ -576,6 +577,7 @@ export function renderToolView(state: AppState, id: string): DocumentFragment {
   if (id === "json-format") return renderJsonFormatTool(state, id);
   if (id === "timestamp") return renderTimestampTool(state, id);
   if (id === "ip-lookup") return renderIpLookupTool(state, id);
+  if (id === "holiday-calendar") return renderHolidayCalendarTool(state, id);
   if (id === "url-encode") return renderUrlEncodeTool(state, id);
   if (id === "text-sort") return renderTextSortTool(state, id);
   return renderBase64Tool(state, id);

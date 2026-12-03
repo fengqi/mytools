@@ -1,3 +1,4 @@
+import "./iplookup.css";
 import { Toolbox } from "../mygo";
 import type { AppState } from "../store";
 

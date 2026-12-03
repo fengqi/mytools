@@ -4,6 +4,7 @@ package main
 import (
 	_ "mytools/internal/tools/base64"
 	_ "mytools/internal/tools/caseconvert"
+	_ "mytools/internal/tools/holidaycalendar"
 	_ "mytools/internal/tools/httpstatus"
 	_ "mytools/internal/tools/imageresize"
 	_ "mytools/internal/tools/iplookup"

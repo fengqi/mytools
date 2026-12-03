@@ -4,7 +4,7 @@
 
 A desktop collection of small utilities built with [MyGo](https://github.com/egoist/mygo). Go owns the tool logic and persisted state; the frontend is plain TypeScript + DOM, with no React or Vue.
 
-**Base64 encode/decode**, **UrlEncode encode/decode**, **timestamp formatting**, **JSON formatting**, **text sorting** and **IP lookup** are fully implemented so far. The other 10 tools are registered from their own Go packages and return "该工具待实现" ("tool not implemented yet") from their own `Run` methods.
+**Base64 encode/decode**, **UrlEncode encode/decode**, **timestamp formatting**, **JSON formatting**, **text sorting**, **IP lookup** and the **holiday calendar** are fully implemented so far. The other 10 tools are registered from their own Go packages and return "该工具待实现" ("tool not implemented yet") from their own `Run` methods.
 
 ## Features
 
@@ -17,6 +17,8 @@ A desktop collection of small utilities built with [MyGo](https://github.com/ego
 - Timestamp: live current timestamp plus single and batch conversions; units and timezones are switched locally and never persisted.
 - JSON formatting: one large in-place editor with format/validate, minify, one-layer escape/unescape, Unicode ↔ Chinese, and configurable indentation.
 - IP lookup: single IPv4/IPv6/domain lookup (URLs are trimmed to their host automatically); results render as one field-per-line group (country, region, city, owner, ISP, latitude, longitude), one group per resolved address. Domain resolution uses the system DNS by default, or a custom DNS server recognized by format (host[:port] → plain 53, host:853 → DoT, https://… → DoH); the server is saved only after a successful "Test". The ipip city.ipdb database lives in the user data directory; the settings dialog shows the database sha and last successful update time, and "Update database" compares the remote sha256sum first, only downloading when it differs and verifying again before replacing.
+- Holiday calendar: a monthly calendar with lunar dates, the 24 solar terms and festivals as sub labels (festivals > New Year's Eve / solar terms > lunar day), black weekdays, red weekends and dimmed days from adjacent months. Statutory days off (休) and makeup workdays (班) come from the holiday-cn open dataset, fetched per year and cached as `holiday-cn-<year>.json` in the user data directory (published years never change, so cached files are used indefinitely). The "假期" dropdown lists the statutory holidays of the displayed year and jumps to the first day of the selected one. Years range from 5 years back to 1 year ahead of the current year; months 1-12; the `<`/`>` buttons step months and roll over across year boundaries, disabled at the range edges; "今天" jumps back to the current month. Each week row ends with its ISO week number.
+- Click a date to open a detail panel: solar date / weekday / lunar summary plus a countdown to the nearest holiday such as "距离 2027年元旦 还有29天", or "正值 xx 假期第 N 天" when the date falls inside a holiday. Clicking the same date again closes the panel. Clicking a date from an adjacent month jumps to that month with the day still selected, so the full month is shown.
 - Tool registry: every tool registers itself in `init()`; the catalog no longer keeps a hand-written mock list.
 
 ## Quick start
@@ -88,7 +90,7 @@ internal/tools/jsonformat/  implemented
 6. Set `Implemented: true` for a real tool. For unfinished tools use `tools.Placeholder(...)`, which sets `Implemented=false` and makes `Run` return "该工具待实现".
 7. Add Go tests. Tool calls go through the generic `Toolbox.RunTool`, so usually no new IPC method is needed. Run `bun run generate` only when Go service method signatures change.
 
-Note: `src/views/tool.ts` uses one shared layout for Base64 and UrlEncode and dispatches settings by tool ID; timestamp, JSON and IP lookup have their own views in `src/views/timestamp.ts`, `src/views/jsonformat.ts` and `src/views/iplookup.ts`. Tools that need their own UI should continue to dispatch views by tool ID.
+Note: `src/views/tool.ts` uses one shared layout for Base64 and UrlEncode and dispatches settings by tool ID; timestamp, JSON, IP lookup and the holiday calendar have their own views in `src/views/timestamp.ts`, `src/views/jsonformat.ts`, `src/views/iplookup.ts` and `src/views/holidaycalendar.ts` (lunar/solar-term/festival computation lives in `src/lunar.ts`). Tools that need their own UI should continue to dispatch views by tool ID.
 
 ## Data and settings
 

@@ -1,0 +1,61 @@
+/* JSON 格式化工具的独立样式，由 jsonformat.ts 引入。
+   --json-* 主题变量仅供本工具的 CodeMirror 高亮使用。 */
+
+:root {
+  --json-number: #c2410c;
+  --json-literal: #db2777;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --json-number: #fb923c;
+    --json-literal: #f472b6;
+  }
+}
+
+#content.tool-fill {
+  display: flex;
+  flex-direction: column;
+}
+
+.json-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 500px;
+  margin-bottom: 0;
+  gap: 12px;
+}
+
+.json-editor {
+  flex: 1;
+  min-height: 200px;
+  display: flex;
+}
+
+.json-editor .cm-editor {
+  flex: 1;
+}
+
+.json-fold-marker {
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.json-status {
+  min-height: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.json-status.error {
+  color: var(--danger);
+}
+
+.json-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
