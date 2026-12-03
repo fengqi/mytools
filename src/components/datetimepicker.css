@@ -1,0 +1,287 @@
+/* 日期时间选择面板（datetimepicker.ts），样式前缀 dtp-*。
+   挂在 body 下，position: fixed，不随工具视图销毁（由组件自己管理）。 */
+
+.dtp-panel {
+  position: fixed;
+  z-index: 200;
+  width: 560px;
+  max-width: calc(100vw - 16px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg);
+  display: none;
+  user-select: none;
+}
+
+.dtp-panel.dtp-open {
+  display: block;
+}
+
+.dtp-hidden {
+  display: none !important;
+}
+
+/* ---- 头部导航 ---- */
+
+.dtp-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.dtp-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.dtp-title {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dtp-title-btn {
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+
+.dtp-title-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dtp-nav-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dtp-nav-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ---- 月历 ---- */
+
+.dtp-date-view {
+  display: flex;
+  gap: 14px;
+  padding: 0 14px 10px;
+}
+
+.dtp-calendar {
+  width: 348px;
+  flex: none;
+}
+
+.dtp-cal-head,
+.dtp-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.dtp-cal-dow {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dtp-day {
+  height: 33px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dtp-day:hover:not(.selected) {
+  background: var(--accent-soft);
+}
+
+.dtp-day.muted {
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.dtp-day.today {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.dtp-day.selected {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---- 时/分/秒滚动列 ---- */
+
+.dtp-times {
+  flex: 1;
+  display: flex;
+  height: 224px;
+  border-left: 1px solid var(--border);
+}
+
+.dtp-col {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  text-align: center;
+}
+
+.dtp-col::-webkit-scrollbar {
+  display: none;
+}
+
+.dtp-col + .dtp-col {
+  border-left: 1px solid var(--border);
+}
+
+.dtp-col-pad {
+  pointer-events: none;
+}
+
+.dtp-col-item {
+  height: 28px;
+  line-height: 28px;
+  scroll-snap-align: center;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.dtp-col-item:hover {
+  background: var(--accent-soft);
+}
+
+.dtp-col-item.selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---- 年份 / 月份宫格 ---- */
+
+.dtp-grid-view {
+  padding: 0 14px 10px;
+}
+
+.dtp-grid-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0 8px;
+}
+
+.dtp-grid-label {
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dtp-year-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.dtp-month-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.dtp-grid-cell {
+  height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--sidebar-bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dtp-grid-cell:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dtp-grid-cell.current {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---- 底部 ---- */
+
+.dtp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.dtp-now,
+.dtp-confirm {
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dtp-now {
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.dtp-now:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dtp-confirm {
+  padding: 7px 20px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.dtp-confirm:hover {
+  filter: brightness(1.06);
+}

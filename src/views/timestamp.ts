@@ -1,4 +1,5 @@
 import "./timestamp.css";
+import { createDateTimePicker } from "../components/datetimepicker";
 import { Toolbox } from "../mygo";
 import type { AppState } from "../store";
 
@@ -19,11 +20,17 @@ const timezoneOptions: [string, string][] = [
 ];
 
 let activeTimer: number | undefined;
+let activePickerDestroy: (() => void) | undefined;
 
 export function cleanupTimestampTool(): void {
-  if (activeTimer === undefined) return;
-  window.clearInterval(activeTimer);
-  activeTimer = undefined;
+  if (activeTimer !== undefined) {
+    window.clearInterval(activeTimer);
+    activeTimer = undefined;
+  }
+  if (activePickerDestroy) {
+    activePickerDestroy();
+    activePickerDestroy = undefined;
+  }
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -283,6 +290,24 @@ export function renderTimestampTool(state: AppState, id: string): DocumentFragme
   dateSection.append(el("h3", "ts-section-title", "日期时间转时间戳"));
   const dateInput = el("input", "ts-input");
   dateInput.placeholder = "2026-11-26 16:23:16";
+  // 输入框内嵌日历按钮，点击弹出选择面板（保留手输能力）
+  const dateWrap = el("div", "ts-input-wrap");
+  const datePickButton = el("button", "ts-input-icon");
+  datePickButton.type = "button";
+  datePickButton.title = "选择日期时间";
+  datePickButton.setAttribute("aria-label", "选择日期时间");
+  datePickButton.innerHTML =
+    '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="2"/><path d="M1.5 6h13M5 1v3M11 1v3"/></svg>';
+  dateWrap.append(dateInput, datePickButton);
+  const picker = createDateTimePicker({
+    getInitial: () => dateInput.value,
+    onConfirm: (text) => {
+      dateInput.value = text;
+      void convertDate();
+    },
+  });
+  activePickerDestroy = picker.destroy;
+  datePickButton.addEventListener("click", () => picker.toggle(dateWrap));
   const dateZone = selectControl(timezoneOptions, "Asia/Shanghai");
   const dateResult = readonlyField("转换结果");
   const dateUnit = selectControl(unitOptions, "s");
@@ -301,7 +326,7 @@ export function renderTimestampTool(state: AppState, id: string): DocumentFragme
   }
 
   dateSection.append(
-    field("日期时间", dateInput),
+    field("日期时间", dateWrap),
     bottomRow(
       field("时区", dateZone),
       actionButton("转换", "ts-button primary", () => void convertDate()),

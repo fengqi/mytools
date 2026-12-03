@@ -141,9 +141,8 @@
 }
 
 .ts-field > .ts-input,
-
+.ts-field > .ts-input-wrap,
 .ts-field > .ts-select,
-
 .ts-field > .ts-textarea {
   width: 100%;
 }
@@ -175,6 +174,38 @@
 
 .ts-input[readonly] {
   background: var(--sidebar-bg);
+}
+
+/* 日期输入框 + 内嵌选择按钮 */
+.ts-input-wrap {
+  position: relative;
+}
+
+.ts-input-wrap > .ts-input {
+  width: 100%;
+  padding-right: 38px;
+}
+
+.ts-input-icon {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ts-input-icon:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .ts-textarea {
