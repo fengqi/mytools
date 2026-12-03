@@ -1,0 +1,270 @@
+.pg-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.pg-password {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono, "SF Mono", Menlo, Consolas, monospace);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.5px;
+  word-break: break-all;
+  color: var(--fg);
+}
+
+.pg-char-digit {
+  color: var(--accent);
+}
+
+.pg-char-symbol {
+  color: var(--danger);
+}
+
+.pg-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pg-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pg-icon-btn:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+
+.pg-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.pg-icon-btn.pg-copied {
+  color: var(--accent);
+}
+
+.pg-error {
+  color: var(--danger);
+  font-size: 13px;
+  min-height: 0;
+  margin-top: 4px;
+}
+
+.pg-error:empty {
+  display: none;
+}
+
+.pg-config {
+  display: block;
+  margin-top: 12px;
+}
+
+.pg-config-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 8px;
+}
+
+.pg-length-group .pg-input {
+  width: 100%;
+}
+
+.pg-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 14px;
+}
+
+.pg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--fg);
+  cursor: pointer;
+  user-select: none;
+}
+
+.pg-check input {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+}
+
+.pg-min-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.pg-min-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.pg-ambiguous-row {
+  margin-bottom: 2px;
+}
+
+.pg-input {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* 自定义 .pg-stepper-btn 已提供上下调节；隐藏 WebKit hover 原生 spinner 避免叠加 */
+.pg-input::-webkit-inner-spin-button,
+.pg-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pg-stepper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.pg-stepper .pg-input {
+  width: 100%;
+  padding-right: 36px;
+}
+
+.pg-stepper-btns {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pg-stepper-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 9px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.pg-stepper-btn:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.pg-stepper-btn:active {
+  transform: scale(0.9);
+}
+
+.pg-input:focus {
+  border-color: var(--accent);
+}
+
+.pg-history {
+  display: block;
+  margin-top: 12px;
+}
+
+.pg-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pg-history-list.pg-empty {
+  display: block;
+}
+
+.pg-history-empty {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pg-history-item {
+  --pg-tint: var(--accent);
+  display: inline-block;
+  max-width: 100%;
+  font-family: var(--mono, "SF Mono", Menlo, Consolas, monospace);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--pg-tint) 40%, transparent);
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: color-mix(in srgb, var(--pg-tint) 12%, var(--card));
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pg-history-item:hover {
+  background: color-mix(in srgb, var(--pg-tint) 22%, var(--card));
+  border-color: var(--pg-tint);
+}
+
+.pg-tint-0 {
+  --pg-tint: var(--accent);
+}
+
+.pg-tint-1 {
+  --pg-tint: #8b5cf6;
+}
+
+.pg-tint-2 {
+  --pg-tint: #10b981;
+}
+
+.pg-tint-3 {
+  --pg-tint: #f59e0b;
+}
+
+.pg-tint-4 {
+  --pg-tint: #ec4899;
+}
+
+.pg-history-item .pg-char-digit {
+  color: var(--accent);
+}
+
+.pg-history-item .pg-char-symbol {
+  color: var(--danger);
+}
+
+.pg-history-text {
+  min-width: 0;
+}
