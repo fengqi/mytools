@@ -46,6 +46,7 @@
 - UrlEncode 编码对非 unreserved 字节输出 `%XX`，空格默认转 `+`（设置可切 `%20`）；解码默认把 `+` 当空格（设置可关闭），GB2312 通过 GBK 编解码。
 - 工具页的编码按钮固定为 `.tool-action.primary` 蓝色，解码按钮固定为普通 `.tool-action` 白色；不要恢复点击后切换 `.active` 的蓝白行为。
 - 时间戳工具没有设置项：单位、时区、暂停/继续只作为 `src/views/timestamp.ts` 的局部状态，不写 `Toolbox.setSettings`；离开工具页时 `cleanupTimestampTool()` 负责停掉实时时钟。
+- 文本排序按每行首个 `[0-9A-Za-z]` 字符排序（`- dad` 以 `d` 参与），同键行保持原顺序（稳定排序）；逆向排序是正向结果的完全倒序；无字母数字行（空行、纯符号行）的位置由设置控制，默认末尾；忽略大小写默认开启。
 - JSON 工具基于 CodeMirror 6（`src/views/jsonformat.ts`）：行号、折叠（foldGutter）与高亮都由编辑器提供；搜索面板（`@codemirror/search` 的 `searchKeymap` + `highlightSelectionMatches`，Cmd/Ctrl-F 唤起）也在编辑器扩展内配置，面板样式走 `jsonEditorTheme` 内的 `.cm-panel.cm-search` 规则；`webkitGhostSelectionGuard` 系列逻辑用于规避 WKWebView 幽灵选区（滚动/整文档替换后 WebKit 内部拖选会话锚点被污染，未聚焦时点击会从旧锚点延伸出选区并滚回旧位置）：未聚焦的 mousedown 由 guard 接管（preventDefault、按坐标放光标、恢复滚动栈），selectionchange/mouseup 里保留兜底收敛与 DOM 选区一致性清理，不要删除；已知取舍是未聚焦状态下首次双击选词/拖动选区不生效，需先单击聚焦。所有操作直接改写同一编辑器内容；转义/去除转义每次只加/减一层；缩进设置只有空格/Tab 与 2/4/8 三档；高亮颜色走 `--json-number` / `--json-literal` 等 CSS 变量以适配暗色主题。离开工具页时 `cleanupJsonTool()` 负责销毁 EditorView。
 
 ## 修改位置速查
@@ -60,7 +61,7 @@
 | 分类与目录排序 | `catalog.go` |
 | 托盘菜单 | `tray.go` |
 | 首页 / 分类卡片 | `src/views/home.ts`、`src/views/category.ts` |
-| 工具页 | `src/views/tool.ts`（Base64 与 UrlEncode 共用布局）；时间戳在 `src/views/timestamp.ts`，JSON 在 `src/views/jsonformat.ts` |
+| 工具页 | `src/views/tool.ts`（Base64 / UrlEncode / 文本排序共用布局，按钮列表在 `actions` 中配置）；时间戳在 `src/views/timestamp.ts`，JSON 在 `src/views/jsonformat.ts` |
 | 通用样式 | `src/style.css` |
 
 ## 验证清单

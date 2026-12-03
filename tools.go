@@ -12,6 +12,7 @@ import (
 	_ "mytools/internal/tools/regex"
 	_ "mytools/internal/tools/splittext"
 	_ "mytools/internal/tools/textdedupe"
+	_ "mytools/internal/tools/textsort"
 	_ "mytools/internal/tools/timestamp"
 	_ "mytools/internal/tools/unicode"
 	_ "mytools/internal/tools/urlencode"

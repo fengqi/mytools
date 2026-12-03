@@ -4,7 +4,7 @@
 
 A desktop collection of small utilities built with [MyGo](https://github.com/egoist/mygo). Go owns the tool logic and persisted state; the frontend is plain TypeScript + DOM, with no React or Vue.
 
-**Base64 encode/decode**, **UrlEncode encode/decode**, **timestamp formatting** and **JSON formatting** are fully implemented so far. The other 12 tools are registered from their own Go packages and return "该工具待实现" ("tool not implemented yet") from their own `Run` methods.
+**Base64 encode/decode**, **UrlEncode encode/decode**, **timestamp formatting**, **JSON formatting** and **text sorting** are fully implemented so far. The other 11 tools are registered from their own Go packages and return "该工具待实现" ("tool not implemented yet") from their own `Run` methods.
 
 ## Features
 

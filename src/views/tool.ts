@@ -3,7 +3,7 @@ import type { AppState } from "../store";
 import { renderJsonFormatTool } from "./jsonformat";
 import { cleanupTimestampTool, renderTimestampTool } from "./timestamp";
 
-type Action = "encode" | "decode";
+type ToolAction = { action: string; label: string; primary?: boolean };
 
 function stringValue(raw: Record<string, unknown>, key: string, fallback: string): string {
   const value = raw[key];
@@ -80,6 +80,7 @@ type LayoutOptions<S extends object> = {
   title: string;
   intro: string;
   resultLabel: string;
+  actions: ToolAction[];
   defaults: S;
   readSettings: (raw: Record<string, unknown>) => S;
   settingsTitle: string;
@@ -116,14 +117,14 @@ function createToolLayout<S extends object>(options: LayoutOptions<S>): Document
 
   const buttons = document.createElement("div");
   buttons.className = "tool-buttons";
-  const encodeButton = document.createElement("button");
-  encodeButton.type = "button";
-  encodeButton.className = "tool-action primary";
-  encodeButton.textContent = "编码 (Encode)";
-  const decodeButton = document.createElement("button");
-  decodeButton.type = "button";
-  decodeButton.className = "tool-action";
-  decodeButton.textContent = "解码 (Decode)";
+  for (const item of options.actions) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = item.primary ? "tool-action primary" : "tool-action";
+    button.textContent = item.label;
+    button.addEventListener("click", () => void run(item.action));
+    buttons.append(button);
+  }
   const swapButton = document.createElement("button");
   swapButton.type = "button";
   swapButton.className = "tool-action ghost";
@@ -132,7 +133,7 @@ function createToolLayout<S extends object>(options: LayoutOptions<S>): Document
   settingsButton.type = "button";
   settingsButton.className = "tool-action ghost";
   settingsButton.textContent = "设置";
-  buttons.append(encodeButton, decodeButton, swapButton, settingsButton);
+  buttons.append(swapButton, settingsButton);
 
   const resultLabel = document.createElement("div");
   resultLabel.className = "result-label";
@@ -154,7 +155,7 @@ function createToolLayout<S extends object>(options: LayoutOptions<S>): Document
 
   let autoTimer: number | undefined;
 
-  async function run(next: Action): Promise<void> {
+  async function run(next: string): Promise<void> {
     error.textContent = "";
     try {
       const result = await Toolbox.runTool(options.id, { action: next, text: input.value });
@@ -164,8 +165,6 @@ function createToolLayout<S extends object>(options: LayoutOptions<S>): Document
     }
   }
 
-  encodeButton.addEventListener("click", () => void run("encode"));
-  decodeButton.addEventListener("click", () => void run("decode"));
   swapButton.addEventListener("click", () => {
     const previous = input.value;
     input.value = output.value;
@@ -176,7 +175,7 @@ function createToolLayout<S extends object>(options: LayoutOptions<S>): Document
     const auto = stringValue(settings as unknown as Record<string, unknown>, "auto", "off");
     if (auto !== "encode" && auto !== "decode") return;
     if (autoTimer !== undefined) window.clearTimeout(autoTimer);
-    autoTimer = window.setTimeout(() => void run(auto as Action), 200);
+    autoTimer = window.setTimeout(() => void run(auto), 200);
   });
 
   function openSettings(): void {
@@ -471,6 +470,10 @@ function renderBase64Tool(state: AppState, id: string): DocumentFragment {
     title: tool?.title ?? "Base64 编解码",
     intro: "请输入要进行 Base64 编码或解码的字符",
     resultLabel: "Base64 编码或解码的结果：",
+    actions: [
+      { action: "encode", label: "编码 (Encode)", primary: true },
+      { action: "decode", label: "解码 (Decode)" },
+    ],
     defaults: base64Defaults,
     readSettings: readBase64Settings,
     settingsTitle: "Base64 设置",
@@ -485,10 +488,85 @@ function renderUrlEncodeTool(state: AppState, id: string): DocumentFragment {
     title: tool?.title ?? "UrlEncode编码/解码",
     intro: "请输入要进行 URL 编码或解码的字符",
     resultLabel: "URL 编码或解码的结果：",
+    actions: [
+      { action: "encode", label: "编码 (Encode)", primary: true },
+      { action: "decode", label: "解码 (Decode)" },
+    ],
     defaults: urlEncodeDefaults,
     readSettings: readUrlEncodeSettings,
     settingsTitle: "UrlEncode 设置",
     settingsRows: urlEncodeSettingsRows,
+  });
+}
+
+type TextSortSettings = {
+  ignoreCase: boolean;
+  noKeyLine: string;
+};
+
+const textSortDefaults: TextSortSettings = {
+  ignoreCase: true,
+  noKeyLine: "end",
+};
+
+function readTextSortSettings(raw: Record<string, unknown>): TextSortSettings {
+  return {
+    ignoreCase: boolValue(raw, "ignoreCase", textSortDefaults.ignoreCase),
+    noKeyLine: stringValue(raw, "noKeyLine", textSortDefaults.noKeyLine),
+  };
+}
+
+function textSortSettingsRows(
+  settings: TextSortSettings,
+  update: SettingsUpdate<TextSortSettings>,
+): HTMLElement[] {
+  return [
+    settingsRow(
+      "忽略大小写",
+      control(
+        segmented(
+          [
+            ["on", "忽略"],
+            ["off", "区分"],
+          ],
+          settings.ignoreCase ? "on" : "off",
+          (value) => update("ignoreCase", value === "on"),
+        ),
+      ),
+      "设置排序时是否忽略大小写。忽略时 apple 排在 Banana 之前，区分时大写字母排在小写字母之前。",
+    ),
+    settingsRow(
+      "无字母数字行位置",
+      control(
+        segmented(
+          [
+            ["end", "排在末尾"],
+            ["front", "排在开头"],
+          ],
+          settings.noKeyLine,
+          (value) => update("noKeyLine", value),
+        ),
+      ),
+      "设置正序排序时，没有字母或数字的行（如空行、纯符号行）放在结果的开头还是末尾。",
+    ),
+  ];
+}
+
+function renderTextSortTool(state: AppState, id: string): DocumentFragment {
+  const tool = state.tools.find((item) => item.id === id);
+  return createToolLayout({
+    id,
+    title: tool?.title ?? "文本排序",
+    intro: "每行一条，按每行首个字母或数字字符排序",
+    resultLabel: "排序结果：",
+    actions: [
+      { action: "asc", label: "正向排序 (Asc)", primary: true },
+      { action: "desc", label: "逆向排序 (Desc)" },
+    ],
+    defaults: textSortDefaults,
+    readSettings: readTextSortSettings,
+    settingsTitle: "文本排序设置",
+    settingsRows: textSortSettingsRows,
   });
 }
 
@@ -497,5 +575,6 @@ export function renderToolView(state: AppState, id: string): DocumentFragment {
   if (id === "json-format") return renderJsonFormatTool(state, id);
   if (id === "timestamp") return renderTimestampTool(state, id);
   if (id === "url-encode") return renderUrlEncodeTool(state, id);
+  if (id === "text-sort") return renderTextSortTool(state, id);
   return renderBase64Tool(state, id);
 }
