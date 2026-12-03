@@ -4,7 +4,7 @@
 
 基于 [MyGo](https://github.com/egoist/mygo) 的桌面小工具集合：Go 负责工具逻辑与状态持久化，前端使用原生 TypeScript + DOM，不依赖 React / Vue。
 
-目前 **Base64 编解码**、**UrlEncode编码/解码**、**时间戳格式化**、**JSON 格式化**和**文本排序**是完整实现；其余 11 个工具已经作为独立 Go 包自动注册，点击时由工具自身返回「该工具待实现」。
+目前 **Base64 编解码**、**UrlEncode编码/解码**、**时间戳格式化**、**JSON 格式化**、**文本排序**和**IP 查询**是完整实现；其余 10 个工具已经作为独立 Go 包自动注册，点击时由工具自身返回「该工具待实现」。
 
 ## 功能
 
@@ -16,6 +16,7 @@
 - 设置：按工具 ID 持久化；Base64 和 UrlEncode 的设置弹窗修改后立即保存，无确认步骤。
 - 时间戳：实时当前时间戳、单条与批量双向转换；单位与时区现场切换，不持久化。
 - JSON 格式化：CodeMirror 6 编辑器（行号、语法高亮、内置折叠），就地格式化校验、压缩、逐层转义/去除转义、Unicode 与中文互转，缩进方式可配置。
+- IP 查询：单个 IPv4/IPv6/域名查询（网址自动裁剪成域名），结果按国家/省/市/行政区码/所有者/运营商/纬度/经度分行展示，域名解析出多个地址时分组显示；域名解析留空用系统 DNS，自定义 DNS 单个输入框按格式自动识别（host[:端口] → 53，host:853 → DoT，https://… → DoH），点「测试」可用后才保存；IP 库（ipip city.ipdb）存用户数据目录，设置里显示库版本 sha 与上次成功更新时间，「更新 IP 库」先比对远端 sha256sum，一致跳过、不一致才下载校验后替换。
 - 工具注册：每个工具在自己的 Go 包中 `init()` 注册，目录不维护手工 mock 列表。
 
 ## 快速开始
@@ -92,7 +93,7 @@ internal/tools/jsonformat/  已实现
 6. 新增真实工具时 `Meta.Implemented` 设为 `true`；未实现时用 `tools.Placeholder(...)`，它会自动设为 `false`，`Run` 返回「该工具待实现」。
 7. 补充 Go 测试。工具逻辑走通用 `Toolbox.RunTool`，通常不需要新增 IPC 方法；只有修改 Go 服务方法签名时才需要运行 `bun run generate`。
 
-注意：`src/views/tool.ts` 用同一套布局渲染 Base64 和 UrlEncode 并按工具 ID 分发设置项；时间戳与 JSON 分别有独立视图 `src/views/timestamp.ts`、`src/views/jsonformat.ts`。新增需要独立界面的工具时，继续按工具 ID 分发视图。
+注意：`src/views/tool.ts` 用同一套布局渲染 Base64 和 UrlEncode 并按工具 ID 分发设置项；时间戳、JSON 与 IP 查询分别有独立视图 `src/views/timestamp.ts`、`src/views/jsonformat.ts`、`src/views/iplookup.ts`。新增需要独立界面的工具时，继续按工具 ID 分发视图。
 
 ## 数据与设置
 

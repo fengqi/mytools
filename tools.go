@@ -6,6 +6,7 @@ import (
 	_ "mytools/internal/tools/caseconvert"
 	_ "mytools/internal/tools/httpstatus"
 	_ "mytools/internal/tools/imageresize"
+	_ "mytools/internal/tools/iplookup"
 	_ "mytools/internal/tools/jsonformat"
 	_ "mytools/internal/tools/qrcode"
 	_ "mytools/internal/tools/randomtool"

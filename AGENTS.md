@@ -48,6 +48,7 @@
 - 时间戳工具没有设置项：单位、时区、暂停/继续只作为 `src/views/timestamp.ts` 的局部状态，不写 `Toolbox.setSettings`；离开工具页时 `cleanupTimestampTool()` 负责停掉实时时钟。
 - 文本排序按每行首个 `[0-9A-Za-z]` 字符排序（`- dad` 以 `d` 参与），同键行保持原顺序（稳定排序）；逆向排序是正向结果的完全倒序；无字母数字行（空行、纯符号行）的位置由设置控制，默认末尾；忽略大小写默认开启。
 - JSON 工具基于 CodeMirror 6（`src/views/jsonformat.ts`）：行号、折叠（foldGutter）与高亮都由编辑器提供；搜索面板（`@codemirror/search` 的 `searchKeymap` + `highlightSelectionMatches`，Cmd/Ctrl-F 唤起）也在编辑器扩展内配置，面板样式走 `jsonEditorTheme` 内的 `.cm-panel.cm-search` 规则；`webkitGhostSelectionGuard` 系列逻辑用于规避 WKWebView 幽灵选区（滚动/整文档替换后 WebKit 内部拖选会话锚点被污染，未聚焦时点击会从旧锚点延伸出选区并滚回旧位置）：未聚焦的 mousedown 由 guard 接管（preventDefault、按坐标放光标、恢复滚动栈），selectionchange/mouseup 里保留兜底收敛与 DOM 选区一致性清理，不要删除；已知取舍是未聚焦状态下首次双击选词/拖动选区不生效，需先单击聚焦。所有操作直接改写同一编辑器内容；转义/去除转义每次只加/减一层；缩进设置只有空格/Tab 与 2/4/8 三档；高亮颜色走 `--json-number` / `--json-literal` 等 CSS 变量以适配暗色主题。离开工具页时 `cleanupJsonTool()` 负责销毁 EditorView。
+- IP 查询（`internal/tools/iplookup`）用 ipdb-go 读取用户数据目录下的 `city.ipdb`（库地址 `https://apt.ourbluecity.com/ipdb/city.ipdb`）。视图是独立的 `src/views/iplookup.ts`（不用 `tool.ts` 的共用布局）：**单值查询**（单个 input + 回车触发，不支持多行），无交换按钮；点击查询时前端先把含 `scheme://` 的输入裁剪成 host 并原地替换；`lookup` action 返回 JSON `{input, results:[{ip, country, region, city, adminCode, owner, isp, latitude, longitude}]}`（adminCode 即 ipdb 的 china_admin_code，海外条目无此字段自动省略；域名解析出多个地址时每地址一组），前端按组渲染字段列表（`ip-result-*` 类，label/value 分行，空字段跳过）。设置面板复用 `#settings-overlay` + `settings-*` 类；新增样式只有 `.ip-input-row`、`.ip-input`、`.ip-result*`、`.ip-dns-input`、`.settings-status`、`.settings-value`（与 settings-name 同基线的等宽文本，用于 sha 显示）。「更新 IP 库」在设置弹窗里，显示两行：`IP 库版本`（`dbInfo` action 返回 JSON `{sha256, updatedAt}`，control 只显示 sha 前 16 位，「前 16 位」写在 description 里）与更新按钮（文案只有「更新」）+ 上次成功更新时间（与按钮同行，`city.ipdb.meta` 只在成功替换后写入，本地时间 `2006-01-02 15:04:05`）。更新流程：先下载 `city.ipdb.sha256sum.txt` 与本地文件 sha256 比对，一致直接返回；不一致才下载（内存中校验通过后 `os.WriteFile` 落盘，遵守该目录不用 tmp+rename 的约定）。DNS 是单个设置项 `dnsServer`：留空走系统 DNS，Go 侧 `dnsEndpoint` 自动识别格式（`https://` 开头 → DoH，端口 853 → DoT（`tcp-tls` + SNI），其余 → 普通 53）；udp/dot 走 miekg/dns，DoH 是 RFC 8484 的 POST（`dns.Msg` Pack/Unpack，miekg/dns 本身不带 DoH）。设置里 DNS 输入不即时保存：`testDns` action（用 `www.baidu.com` 试解析）返回成功后前端才 `setSettings`。注意当前该 city.ipdb 的 `Languages()` 只有 `["CN"]`，设置里选 en 会报查询失败。
 
 ## 修改位置速查
 
@@ -61,7 +62,7 @@
 | 分类与目录排序 | `catalog.go` |
 | 托盘菜单 | `tray.go` |
 | 首页 / 分类卡片 | `src/views/home.ts`、`src/views/category.ts` |
-| 工具页 | `src/views/tool.ts`（Base64 / UrlEncode / 文本排序共用布局，按钮列表在 `actions` 中配置）；时间戳在 `src/views/timestamp.ts`，JSON 在 `src/views/jsonformat.ts` |
+| 工具页 | `src/views/tool.ts`（Base64 / UrlEncode / 文本排序共用布局，按钮列表在 `actions` 中配置）；时间戳在 `src/views/timestamp.ts`，JSON 在 `src/views/jsonformat.ts`，IP 查询在 `src/views/iplookup.ts` |
 | 通用样式 | `src/style.css` |
 
 ## 验证清单
