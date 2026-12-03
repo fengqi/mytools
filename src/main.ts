@@ -1,19 +1,35 @@
-import { Toolbox, events } from "./mygo";
+import { events } from "./mygo";
 import { renderPicker } from "./components/picker";
 import { renderSidebar } from "./components/sidebar";
+import { showToast } from "./components/toast";
 import { store, type AppState, type Route } from "./store";
+import { renderBase64Tool } from "./views/base64";
 import { renderCategory } from "./views/category";
-import { cleanupJsonTool } from "./views/jsonformat";
+import { cleanupJsonTool, renderJsonFormatTool } from "./views/jsonformat";
 import { renderHome } from "./views/home";
-import { cleanupHolidayCalendarTool } from "./views/holidaycalendar";
-import { cleanupTimestampTool } from "./views/timestamp";
-import { renderToolView } from "./views/tool";
+import { renderHolidayCalendarTool, cleanupHolidayCalendarTool } from "./views/holidaycalendar";
+import { renderIpLookupTool } from "./views/iplookup";
+import { renderPassGenTool } from "./views/passgen";
+import { renderTextSortTool } from "./views/textsort";
+import { renderTimestampTool, cleanupTimestampTool } from "./views/timestamp";
+import { renderUrlEncodeTool } from "./views/urlencode";
+
+// Route map: each tool has its own view file; register it here.
+const toolViews: Record<string, (state: AppState, id: string) => DocumentFragment> = {
+  "base64": renderBase64Tool,
+  "holiday-calendar": renderHolidayCalendarTool,
+  "ip-lookup": renderIpLookupTool,
+  "json-format": renderJsonFormatTool,
+  "password-gen": renderPassGenTool,
+  "text-sort": renderTextSortTool,
+  "timestamp": renderTimestampTool,
+  "url-encode": renderUrlEncodeTool,
+};
 
 const sidebar = document.querySelector<HTMLElement>("#sidebar")!;
 const resizer = document.querySelector<HTMLElement>("#resizer")!;
 const content = document.querySelector<HTMLElement>("#content")!;
 const overlay = document.querySelector<HTMLElement>("#overlay")!;
-const toast = document.querySelector<HTMLElement>("#toast")!;
 
 type Snapshot = {
   route: Route;
@@ -37,19 +53,21 @@ function snapshot(state: AppState): Snapshot {
 
 let previous = snapshot(store.get());
 let ready = false;
-let toastTimer: number | undefined;
 
 function renderContent(): void {
   cleanupTimestampTool();
   cleanupJsonTool();
   cleanupHolidayCalendarTool();
   const current = store.get();
+  const toolView = current.route.kind === "tool" ? toolViews[current.route.id] : undefined;
   const view =
     current.route.kind === "home"
       ? renderHome(current)
       : current.route.kind === "category"
         ? renderCategory(current, current.route.id)
-        : renderToolView(current, current.route.id);
+        : toolView
+          ? toolView(current, current.route.id)
+          : document.createDocumentFragment();
   content.replaceChildren(view);
   content.classList.toggle(
     "tool-fill",
@@ -70,26 +88,10 @@ function renderAll(): void {
   renderPicker(overlay, store.get());
 }
 
-function showToast(message: string): void {
-  toast.textContent = message;
-  toast.classList.add("show");
-  if (toastTimer !== undefined) window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 1800);
-}
-
 async function useTool(id: string): Promise<void> {
   const tool = store.get().tools.find((item) => item.id === id);
-  if (tool?.implemented) {
-    await store.openTool(id);
-    return;
-  }
-  await store.recordUse(id);
-  try {
-    const result = await Toolbox.runTool(id, { action: "", text: "" });
-    showToast(result.text || `「${tool?.title ?? "工具"}」待实现`);
-  } catch {
-    showToast(`「${tool?.title ?? "工具"}」待实现`);
-  }
+  if (!tool || !toolViews[id]) return;
+  await store.openTool(id);
 }
 
 // Picking a tool in the tray menu opens the window straight on its page.
