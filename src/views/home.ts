@@ -31,7 +31,7 @@ export function renderHome(state: AppState): DocumentFragment {
 
   const fragment = document.createDocumentFragment();
   const favorites = section("我的工具");
-  const frequent = section("常用工具");
+  const all = section("全部工具");
   const favoritesGrid = document.createElement("div");
   favoritesGrid.className = "grid";
   favoritesGrid.dataset.favoritesGrid = "";
@@ -43,28 +43,17 @@ export function renderHome(state: AppState): DocumentFragment {
   }
   favorites.body.append(favoritesGrid);
 
-  const favoriteIDs = new Set(state.state.favorites);
-  const sorted = state.tools
-    .filter((tool) => !favoriteIDs.has(tool.id) && (state.state.usage[tool.id] ?? 0) > 0)
-    .sort((a, b) => {
-      const count = (state.state.usage[b.id] ?? 0) - (state.state.usage[a.id] ?? 0);
-      return count !== 0 ? count : a.id.localeCompare(b.id);
-    })
-    .slice(0, 10);
+  const sorted = [...state.tools].sort((a, b) => {
+    const count = (state.state.usage[b.id] ?? 0) - (state.state.usage[a.id] ?? 0);
+    return count !== 0 ? count : a.id.localeCompare(b.id);
+  });
 
-  if (sorted.length === 0) {
-    const hint = document.createElement("p");
-    hint.className = "empty-hint";
-    hint.textContent = "还没有使用记录，点一个工具试试。";
-    frequent.body.append(hint);
-  } else {
-    const grid = document.createElement("div");
-    grid.className = "grid";
-    for (const tool of sorted) grid.append(toolCard(tool));
-    frequent.body.append(grid);
-  }
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  for (const tool of sorted) grid.append(toolCard(tool));
+  all.body.append(grid);
 
-  fragment.append(favorites.element, frequent.element);
+  fragment.append(favorites.element, all.element);
 
   lastWidth = 0;
   observer = new ResizeObserver((entries) => {
