@@ -14,6 +14,7 @@ A desktop collection of small utilities built with [MyGo](https://github.com/ego
 - IP lookup: IPv4/IPv6/domain geolocation with custom DNS and database updates.
 - Holiday calendar: monthly calendar with lunar dates, solar terms and statutory holiday marks.
 - Password generator: random passwords with configurable length, character sets and minimum counts.
+- htpasswd generator: generate and verify Apache / Nginx Basic Auth entries (bcrypt, APR1-MD5, SHA-1).
 
 Details are best explored in each tool's own page — none of them are complicated.
 

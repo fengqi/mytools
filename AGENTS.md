@@ -64,7 +64,7 @@
 | 分类与目录排序 | `catalog.go` |
 | 托盘菜单 | `tray.go` |
 | 首页 / 分类卡片 | `src/views/home.ts`、`src/views/category.ts` |
-| 工具页 | 每个工具一个独立视图文件：`src/views/base64.ts` / `urlencode.ts` / `textsort.ts` / `timestamp.ts` / `jsonformat.ts` / `iplookup.ts` / `holidaycalendar.ts`（农历/节气/节日计算内置）/ `passgen.ts`（+ `passgen.css`）；新增工具时在 `src/main.ts` 的 `toolViews` 表注册 |
+| 工具页 | 每个工具一个独立视图文件，如：`src/views/base64.ts`；新增工具时在 `src/main.ts` 的 `toolViews` 表注册 |
 | 样式 | 工具私有的样式放在 `src/views/<工具名>.css`，由对应视图 TS 顶部 `import "./xxx.css"` 引入（Vite 自动打包，参考 `holidaycalendar.ts` / `holidaycalendar.css`）；跨工具公用样式仍在 `src/style.css`，不要把单个工具的样式写进 style.css |
 
 ## 验证清单

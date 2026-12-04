@@ -8,6 +8,7 @@ import { renderCategory } from "./views/category";
 import { cleanupJsonTool, renderJsonFormatTool } from "./views/jsonformat";
 import { renderHome } from "./views/home";
 import { renderHolidayCalendarTool, cleanupHolidayCalendarTool } from "./views/holidaycalendar";
+import { renderHtpasswdTool } from "./views/htpasswd";
 import { renderIpLookupTool } from "./views/iplookup";
 import { renderPassGenTool } from "./views/passgen";
 import { renderTextSortTool } from "./views/textsort";
@@ -18,6 +19,7 @@ import { renderUrlEncodeTool } from "./views/urlencode";
 const toolViews: Record<string, (state: AppState, id: string) => DocumentFragment> = {
   "base64": renderBase64Tool,
   "holiday-calendar": renderHolidayCalendarTool,
+  "htpasswd": renderHtpasswdTool,
   "ip-lookup": renderIpLookupTool,
   "json-format": renderJsonFormatTool,
   "password-gen": renderPassGenTool,

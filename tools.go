@@ -4,6 +4,7 @@ package main
 import (
 	_ "mytools/internal/tools/base64"
 	_ "mytools/internal/tools/holidaycalendar"
+	_ "mytools/internal/tools/htpasswd"
 	_ "mytools/internal/tools/iplookup"
 	_ "mytools/internal/tools/jsonformat"
 	_ "mytools/internal/tools/passgen"
