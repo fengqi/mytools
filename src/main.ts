@@ -11,6 +11,7 @@ import { renderHolidayCalendarTool, cleanupHolidayCalendarTool } from "./views/h
 import { renderHtpasswdTool } from "./views/htpasswd";
 import { renderIpLookupTool } from "./views/iplookup";
 import { renderPassGenTool } from "./views/passgen";
+import { cleanupPortLookupTool, renderPortLookupTool } from "./views/portlookup";
 import { renderTextSortTool } from "./views/textsort";
 import { renderTimestampTool, cleanupTimestampTool } from "./views/timestamp";
 import { renderUrlEncodeTool } from "./views/urlencode";
@@ -23,6 +24,7 @@ const toolViews: Record<string, (state: AppState, id: string) => DocumentFragmen
   "ip-lookup": renderIpLookupTool,
   "json-format": renderJsonFormatTool,
   "password-gen": renderPassGenTool,
+  "port-lookup": renderPortLookupTool,
   "text-sort": renderTextSortTool,
   "timestamp": renderTimestampTool,
   "url-encode": renderUrlEncodeTool,
@@ -60,6 +62,7 @@ function renderContent(): void {
   cleanupTimestampTool();
   cleanupJsonTool();
   cleanupHolidayCalendarTool();
+  cleanupPortLookupTool();
   const current = store.get();
   const toolView = current.route.kind === "tool" ? toolViews[current.route.id] : undefined;
   const view =

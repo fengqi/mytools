@@ -15,6 +15,7 @@ A desktop collection of small utilities built with [MyGo](https://github.com/ego
 - Holiday calendar: monthly calendar with lunar dates, solar terms and statutory holiday marks.
 - Password generator: random passwords with configurable length, character sets and minimum counts.
 - htpasswd generator: generate and verify Apache / Nginx Basic Auth entries (bcrypt, APR1-MD5, SHA-1).
+- Port lookup: list listening TCP/UDP ports with owning processes; manual and auto refresh.
 
 Details are best explored in each tool's own page — none of them are complicated.
 
